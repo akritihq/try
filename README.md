@@ -1,8 +1,23 @@
+---
+title: Akriti · Try
+emoji: 🪢
+colorFrom: indigo
+colorTo: red
+sdk: streamlit
+sdk_version: "1.32.0"
+app_file: app.py
+pinned: false
+license: apache-2.0
+short_description: Free playground for topological data analysis
+---
+
 # Akriti · Try
 
 A free, no-install playground for topological data analysis. Live at **[try.akriti.io](https://try.akriti.io)**.
 
 Upload a point cloud (or pick a built-in demo), see its persistence diagram and a plain-English summary of the topological features your data contains.
+
+> The YAML block at the top of this README is read by Hugging Face Spaces to configure the deployment. It also tells GitHub to render the rest of the file as Markdown.
 
 ## What it does today
 
@@ -33,19 +48,51 @@ streamlit run app.py
 
 The app opens at `http://localhost:8501`.
 
-## Deployment
+## Deployment — Hugging Face Spaces
 
-Hosted on [Streamlit Community Cloud](https://streamlit.io/cloud), auto-deployed on push to `main`.
+The Space mirrors this GitHub repo and auto-deploys on push to `main`.
 
 ### One-time setup
 
-1. **Streamlit Cloud**: at [share.streamlit.io](https://share.streamlit.io), connect this GitHub repo, set entry point to `app.py`, deploy.
-2. **Custom domain**: in the app's Streamlit Cloud settings, add custom domain `try.akriti.io`.
-3. **DNS**: in the Cloudflare dashboard for `akriti.io`, add a CNAME record:
+**1. Create the Space.** At [huggingface.co/new-space](https://huggingface.co/new-space):
+   - Owner: `akritihq` (create the org first at [huggingface.co/organizations/new](https://huggingface.co/organizations/new) if not done)
    - Name: `try`
-   - Target: `<your-app-name>.streamlit.app`
-   - Proxy status: **DNS only** (grey cloud — Cloudflare proxy interferes with Streamlit's WebSocket).
-4. Wait ~5 min for the SSL certificate to provision. Verify at `https://try.akriti.io`.
+   - Licence: Apache-2.0 (or read from this README's frontmatter)
+   - SDK: Streamlit
+   - Hardware: CPU basic (free tier)
+   - Visibility: Public
+   - Click **Create Space**
+
+**2. Push the repo to the Space.** HF Spaces are git repositories. Add the Space as a remote and push:
+   ```bash
+   cd /Users/g26086076/GitHub/try
+   git remote add hf https://huggingface.co/spaces/akritihq/try
+   git push hf main
+   ```
+   Alternatively: in the Space's **Settings** → **Repository** → **Linked Repositories**, link `github.com/akritihq/try` and HF will auto-pull on every GitHub push. This avoids managing two remotes.
+
+**3. Verify the build.** The Space builds in ~3–5 min (GUDHI compiles its C++ extension on first install). When the status turns green at `huggingface.co/spaces/akritihq/try`, click through and confirm the app runs.
+
+**4. Add the custom domain.** In the Space's **Settings** → **Custom Domain**:
+   - Enter `try.akriti.io`
+   - HF gives you a CNAME target: `<your-space-id>.hf.space`
+
+**5. Add the DNS record.** In the Cloudflare dashboard for `akriti.io`:
+   - Type: `CNAME`
+   - Name: `try`
+   - Target: `<your-space-id>.hf.space` (the value HF gave you in step 4)
+   - Proxy status: **DNS only** (grey cloud — Cloudflare's proxy interferes with HF's WebSocket / SSL)
+   - TTL: Auto
+
+**6. Verify in HF.** Back in the Space's Custom Domain settings, click **Verify**. SSL provisions in ~10 min. The site is live at `https://try.akriti.io`.
+
+### Subsequent deploys
+
+Just `git push` to `main` (and `git push hf main` if you didn't link GitHub in step 2). HF rebuilds and redeploys automatically.
+
+### Alternative — Streamlit Community Cloud
+
+Streamlit Community Cloud is the other free hosting option, but it does not support true custom domains on any tier — only `*.streamlit.app` subdomains. We chose HF Spaces for the custom-domain support; the same `app.py` runs unchanged on Streamlit Cloud if you ever need to switch.
 
 ## Project layout
 
@@ -53,7 +100,7 @@ Hosted on [Streamlit Community Cloud](https://streamlit.io/cloud), auto-deployed
 try/
 ├── app.py                 # Streamlit entry point
 ├── requirements.txt       # streamlit, gudhi, numpy, matplotlib, scipy
-├── runtime.txt            # python-3.11 (Streamlit Cloud)
+├── runtime.txt            # python-3.11 (used locally; HF reads from frontmatter)
 ├── .streamlit/
 │   ├── config.toml        # dark theme matching akriti.io
 │   └── secrets.toml       # placeholder (gitignored)
@@ -65,13 +112,13 @@ try/
 │   └── datasets.py        # built-in demo data generators
 ├── assets/
 │   └── akriti-mark-dark.svg
-├── README.md
+├── README.md              # this file (with HF Space frontmatter at top)
 └── .gitignore
 ```
 
 ## Performance notes
 
-The Streamlit Cloud free tier is 1 GB RAM. The app caps inputs at 800 points after random subsampling and disables homology dimensions above 1, both to keep the Vietoris–Rips computation under ~5 s for typical inputs. If you need more, install Akriti locally when v0.0.1 ships.
+The HF Spaces free tier (CPU basic) is 16 GB RAM and 2 vCPUs. The app caps inputs at 800 points after random subsampling and disables homology dimensions above 1, both to keep the Vietoris–Rips computation under ~5 s for typical inputs. If you need more, install Akriti locally when v0.0.1 ships.
 
 ## Licence
 
@@ -82,3 +129,4 @@ Apache-2.0. See [akriti.io](https://akriti.io) for the broader project.
 - [GUDHI](https://gudhi.inria.fr/) (INRIA) — Vietoris–Rips computation
 - [Streamlit](https://streamlit.io) — the UI framework
 - [matplotlib](https://matplotlib.org) — diagram rendering
+- [Hugging Face Spaces](https://huggingface.co/spaces) — hosting
